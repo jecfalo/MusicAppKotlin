@@ -38,6 +38,53 @@ class LyricsRepository(context: Context) {
     }
     
     fun hasLyrics(songId: Long): Boolean {
-        return File(lyricsDir, "$songId.lrc").exists()
+        val file = File(lyricsDir, "$songId.lrc")
+        return file.exists() && file.length() > 0L
+    }
+
+    suspend fun getDownloadedLyricSongIds(): Set<Long> = withContext(Dispatchers.IO) {
+        val result = HashSet<Long>()
+        try {
+            val files = lyricsDir.listFiles { file ->
+                file.isFile && file.extension.equals("lrc", ignoreCase = true) && file.length() > 0L
+            } ?: return@withContext emptySet()
+            for (file in files) {
+                val songId = file.nameWithoutExtension.toLongOrNull() ?: continue
+                result.add(songId)
+            }
+        } catch (_: Exception) {
+        }
+        result
+    }
+
+    suspend fun loadSearchableLyricsIndex(): Map<Long, String> = withContext(Dispatchers.IO) {
+        val index = HashMap<Long, String>()
+        try {
+            val files = lyricsDir.listFiles { file -> file.isFile && file.extension.equals("lrc", ignoreCase = true) }
+                ?: return@withContext emptyMap()
+            for (file in files) {
+                val songId = file.nameWithoutExtension.toLongOrNull() ?: continue
+                try {
+                    val stripped = LyricsSearchHelper.stripLrcForSearch(file.readText())
+                    if (stripped.isNotEmpty()) {
+                        index[songId] = stripped
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        } catch (_: Exception) {
+        }
+        index
+    }
+
+    suspend fun deleteLyrics(songId: Long) = withContext(Dispatchers.IO) {
+        try {
+            val file = File(lyricsDir, "$songId.lrc")
+            if (file.exists()) {
+                file.delete()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }

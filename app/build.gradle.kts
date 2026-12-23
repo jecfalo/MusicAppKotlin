@@ -11,8 +11,8 @@ android {
         applicationId = "com.jecfalo.music"
         minSdk = 35
         targetSdk = 35
-        versionCode = 3
-        versionName = "3.0-palermus"
+        versionCode = 800
+        versionName = "8.0-palermus"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -63,13 +63,6 @@ dependencies {
     // Media3
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
-
-    // Room
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    
-    // Navigation
-    implementation("androidx.navigation:navigation-compose:2.8.0")
 
     // Coil for async image loading (album art)
     implementation("io.coil-kt:coil-compose:2.6.0")

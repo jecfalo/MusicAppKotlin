@@ -12,7 +12,11 @@ data class Song(
     val dataPath: String,
     val albumId: Long = 0,
     val isHiRes: Boolean = false,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    val year: Int = 0,
+    val trackNumber: Int = 0,
+    val albumArtist: String = "",
+    val dateAddedSec: Long = 0L
 ) {
     val albumArtUri: Uri
         get() = ContentUris.withAppendedId(
@@ -37,5 +41,6 @@ data class Album(
     val title: String,
     val artist: String,
     val albumId: Long = 0,
-    val coverUri: String? = null
+    val coverUri: String? = null,
+    val year: Int = 0
 )

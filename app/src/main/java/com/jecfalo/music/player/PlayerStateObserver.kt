@@ -15,6 +15,12 @@ data class PlayerState(
     val repeatMode: Int = Player.REPEAT_MODE_OFF
 )
 
+internal fun computeEffectiveIsPlaying(
+    isPlaying: Boolean,
+    playWhenReady: Boolean,
+    playbackState: Int
+): Boolean = isPlaying || (playWhenReady && playbackState == Player.STATE_BUFFERING)
+
 @Composable
 fun rememberPlayerState(mediaController: MediaController?): State<PlayerState> {
     val playerState = remember { mutableStateOf(PlayerState()) }
@@ -26,7 +32,11 @@ fun rememberPlayerState(mediaController: MediaController?): State<PlayerState> {
 
         // Sync initial state
         playerState.value = PlayerState(
-            isPlaying = mediaController.isPlaying,
+            isPlaying = computeEffectiveIsPlaying(
+                isPlaying = mediaController.isPlaying,
+                playWhenReady = mediaController.playWhenReady,
+                playbackState = mediaController.playbackState
+            ),
             currentMediaId = mediaController.currentMediaItem?.mediaId,
             shuffleModeEnabled = mediaController.shuffleModeEnabled,
             repeatMode = mediaController.repeatMode
@@ -34,27 +44,16 @@ fun rememberPlayerState(mediaController: MediaController?): State<PlayerState> {
 
         val listener = object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
-                var newState = playerState.value
-
-                if (events.containsAny(
-                        Player.EVENT_PLAY_WHEN_READY_CHANGED,
-                        Player.EVENT_PLAYBACK_STATE_CHANGED,
-                        Player.EVENT_IS_PLAYING_CHANGED
-                    )) {
-                    newState = newState.copy(isPlaying = player.isPlaying)
-                }
-
-                if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)) {
-                    newState = newState.copy(currentMediaId = player.currentMediaItem?.mediaId)
-                }
-
-                if (events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) {
-                    newState = newState.copy(shuffleModeEnabled = player.shuffleModeEnabled)
-                }
-
-                if (events.contains(Player.EVENT_REPEAT_MODE_CHANGED)) {
-                    newState = newState.copy(repeatMode = player.repeatMode)
-                }
+                val newState = PlayerState(
+                    isPlaying = computeEffectiveIsPlaying(
+                        isPlaying = player.isPlaying,
+                        playWhenReady = player.playWhenReady,
+                        playbackState = player.playbackState
+                    ),
+                    currentMediaId = player.currentMediaItem?.mediaId,
+                    shuffleModeEnabled = player.shuffleModeEnabled,
+                    repeatMode = player.repeatMode
+                )
 
                 if (newState != playerState.value) {
                     playerState.value = newState

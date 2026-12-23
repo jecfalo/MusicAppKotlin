@@ -20,7 +20,11 @@ class MediaStoreScanner(private val context: Context) {
             MediaStore.Audio.Media.ALBUM_ID,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATA,
-            MediaStore.Audio.Media.MIME_TYPE
+            MediaStore.Audio.Media.MIME_TYPE,
+            MediaStore.Audio.Media.YEAR,
+            MediaStore.Audio.Media.TRACK,
+            MediaStore.Audio.Media.ALBUM_ARTIST,
+            MediaStore.Audio.Media.DATE_ADDED
         )
 
         // Filter for FLAC and MP3 explicitly
@@ -45,6 +49,10 @@ class MediaStoreScanner(private val context: Context) {
             val durationColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val dataColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
             val mimeTypeColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
+            val yearColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
+            val trackColumn = it.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
+            val albumArtistColumn = it.getColumnIndex(MediaStore.Audio.Media.ALBUM_ARTIST)
+            val dateAddedColumn = it.getColumnIndex(MediaStore.Audio.Media.DATE_ADDED)
 
             while (it.moveToNext()) {
                 val id = it.getLong(idColumn)
@@ -55,6 +63,10 @@ class MediaStoreScanner(private val context: Context) {
                 val duration = it.getLong(durationColumn)
                 val dataPath = it.getString(dataColumn)
                 val mimeType = it.getString(mimeTypeColumn) ?: ""
+                val year = it.getInt(yearColumn)
+                val trackNumber = it.getInt(trackColumn)
+                val albumArtist = if (albumArtistColumn >= 0) it.getString(albumArtistColumn) ?: "" else ""
+                val dateAddedSec = if (dateAddedColumn >= 0) it.getLong(dateAddedColumn) else 0L
                 
                 val isFlac = mimeType.contains("flac", ignoreCase = true) || (dataPath?.endsWith(".flac", ignoreCase = true) == true)
 
@@ -68,7 +80,11 @@ class MediaStoreScanner(private val context: Context) {
                         durationMs = duration,
                         dataPath = dataPath ?: "",
                         isHiRes = isFlac,
-                        isFavorite = false
+                        isFavorite = false,
+                        year = year,
+                        trackNumber = trackNumber,
+                        albumArtist = albumArtist,
+                        dateAddedSec = dateAddedSec
                     )
                 )
             }

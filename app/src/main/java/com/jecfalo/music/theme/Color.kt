@@ -12,3 +12,11 @@ val White = Color(0xFFFFFFFF)
 
 // Hi-Res Gold Tag
 val HiResGold = Color(0xFFFFD700)
+
+// Aura UI Palette
+val AuraYellow = Color(0xFFFAE100)
+val SearchBarBg = Color(0xFF232124)
+val MiniPlayerBg = Color(0xFF282627)
+val BottomNavBg = Color(0xFF06101A)
+val DividerGray = Color(0xFF2C2C2E)
+val MutedGray = Color(0xFF9E9E9E)

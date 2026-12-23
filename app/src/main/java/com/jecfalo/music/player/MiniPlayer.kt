@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -18,13 +19,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.jecfalo.music.library.model.Song
-import com.jecfalo.music.theme.DarkGray
-import com.jecfalo.music.theme.TrueBlack
+import com.jecfalo.music.library.model.getArtModel
+import com.jecfalo.music.theme.MiniPlayerBg
 
 @Composable
 fun MiniPlayer(
@@ -35,11 +37,20 @@ fun MiniPlayer(
 ) {
     if (currentSong == null) return
 
+    val context = LocalContext.current
+    val artRequest = remember(currentSong.id, currentSong.albumId) {
+        ImageRequest.Builder(context)
+            .data(currentSong.getArtModel(context))
+            .size(160, 160)
+            .crossfade(true)
+            .build()
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(72.dp)
-            .background(DarkGray)
+            .background(MiniPlayerBg)
             .clickable { onExpand() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -48,14 +59,11 @@ fun MiniPlayer(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.Gray),
+                .background(Color.DarkGray),
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(currentSong.albumArtUri)
-                    .crossfade(true)
-                    .build(),
+                model = artRequest,
                 contentDescription = "Mini Album Art",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -71,14 +79,16 @@ fun MiniPlayer(
                 text = currentSong.title,
                 color = Color.White,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = currentSong.artist,
-                color = Color.LightGray,
-                fontSize = 14.sp,
-                maxLines = 1
+                color = Color(0xFFB3B3B3),
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -88,7 +98,7 @@ fun MiniPlayer(
                 imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = "Play/Pause",
                 tint = Color.White,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(32.dp)
             )
         }
     }
